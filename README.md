@@ -1,124 +1,198 @@
-﻿# Malha Aérea - Otimização de Rotas com Dijkstra
+# Air Network - Time-Dependent Route Optimization
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java" />
-  <img src="https://img.shields.io/badge/Algoritmo-Dijkstra-007ACC?style=for-the-badge" alt="Dijkstra" />
-  <img src="https://img.shields.io/badge/Tipo-Grafos-6A5ACD?style=for-the-badge" alt="Grafos" />
+  <img src="https://img.shields.io/badge/Java-17+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java">
+  <img src="https://img.shields.io/badge/Algorithm-Time--Dependent%20Dijkstra-007ACC?style=for-the-badge" alt="Algorithm">
+  <img src="https://img.shields.io/badge/Data-ANAC-success?style=for-the-badge" alt="ANAC">
 </p>
 
-Projeto Java desenvolvido para modelar uma malha aérea a partir de arquivos CSV e identificar a melhor rota entre aeroportos com base no menor tempo total de viagem, utilizando o algoritmo de Dijkstra.
+---
 
-## Sobre o projeto
+## Overview
 
-Este projeto simula uma aplicação de análise de rede aérea, com foco em:
+This project implements a Java application for computing optimal flight itineraries over the Brazilian air transportation network using a **Time-Dependent Dijkstra** algorithm.
 
-- carregamento de aeroportos, companhias, aeronaves e voos;
-- construção de um grafo orientado de voos;
-- identificação dos principais hubs estruturais;
-- cálculo de rota mínima considerando tempo de conexão;
-- possibilidade de simular fechamento de um hub por meteorologia.
+Unlike the classical shortest-path problem, flight connections are constrained by departure schedules, arrival times, and mandatory ground connection intervals. The algorithm models these temporal constraints while preserving the efficiency of Dijkstra's algorithm through the use of adjacency lists and a priority queue.
 
-A ideia central é transformar dados reais de malha aérea em uma estrutura computacional capaz de responder perguntas como:
+The application operates on real-world flight data provided by **ANAC (Agência Nacional de Aviação Civil)** and supports both standard route computation and contingency scenarios involving airport closures.
 
-- qual é a melhor rota entre dois aeroportos?
-- quanto tempo a viagem leva no total?
-- quanto tempo o passageiro fica em conexão em solo?
-- como a remoção de um hub impacta a rota?
+---
 
-## Stack e tecnologias
+## Problem Description
 
-- Java
-- Programação orientada a objetos
-- Estruturas de grafos
-- Algoritmo de menor caminho: Dijkstra
-- Leitura e processamento de arquivos CSV
+The Brazilian air transportation network is represented as a directed graph in which:
 
-## Funcionalidades
+* Vertices correspond to airports.
+* Edges correspond to scheduled flights.
+* Edge traversal depends on temporal feasibility rather than solely on graph connectivity.
 
-- Carregamento automático dos dados dos arquivos CSV;
-- Construção do grafo da malha aérea;
-- Cálculo da rota com menor tempo total;
-- Geração de relatório detalhado do itinerário;
-- Identificação dos 5 principais hubs pelo grau total de conexões;
-- Simulação de fechamento de um hub para análise de contingência.
+A flight is considered available only if:
 
-## Estrutura do repositório
+* the passenger has already arrived at the airport;
+* the required minimum connection time has elapsed;
+* the scheduled departure time has not yet passed.
+
+This transforms the problem into a **time-dependent shortest-path** problem rather than a traditional graph search.
+
+---
+
+## Algorithm
+
+The routing engine is based on Dijkstra's algorithm extended to operate on a time-dependent graph.
+
+The implementation incorporates the following constraints:
+
+* Minimum connection time of **45 minutes** for standard airports.
+* Minimum connection time of **60 minutes** for the five busiest hubs, identified dynamically through vertex degree analysis.
+* Automatic handling of overnight flights using the Java `java.time` API.
+* Dynamic exclusion of airports for contingency simulations.
+
+The graph is represented using adjacency lists, enabling efficient traversal of large transportation networks.
+
+---
+
+## Results
+
+### Interactive Route Map
+
+Auxiliary Python scripts generate interactive maps using **Folium** and **OpenStreetMap**.
+
+The example below illustrates a contingency scenario in which São Paulo (SBGR) is unavailable, requiring the algorithm to compute an alternative itinerary.
+
+<p align="center">
+    <img src="map.png" width="850">
+</p>
+
+---
+
+### Terminal Output
+
+For every computed itinerary, the application generates a detailed report including:
+
+* airline
+* flight number
+* aircraft model
+* departure and arrival times
+* waiting time between flights
+* total travel time
+
+<p align="center">
+    <img src="terminal.png" width="850">
+</p>
+
+---
+
+### Complexity Analysis
+
+The proposed implementation preserves the asymptotic efficiency of Dijkstra's algorithm while incorporating temporal constraints into edge traversal.
+
+<p align="center">
+    <img src="complexity_analysis.png" width="750">
+</p>
+
+*The figure presents a theoretical comparison of asymptotic complexities (Big-O notation) rather than empirical execution times.*
+
+---
+
+## Technology Stack
+
+| Component            | Technology                                      |
+| -------------------- | ----------------------------------------------- |
+| Programming Language | Java 17                                         |
+| Algorithm            | Time-Dependent Dijkstra                         |
+| Data Structures      | Directed Graph, Adjacency Lists, Priority Queue |
+| Data Processing      | BufferedReader, CSV                             |
+| Date and Time        | Java Time API                                   |
+| Visualization        | Python, Folium, OpenStreetMap                   |
+
+---
+
+## Project Structure
 
 ```text
 src/
-├── Main.java                    # ponto de entrada da aplicação
+├── Main.java
 ├── auxiliares/
-│   ├── Dijkstra.java           # algoritmo de menor caminho
-│   └── LeitorCSV.java          # leitura dos arquivos CSV
+│   ├── Dijkstra.java
+│   └── LeitorCSV.java
 ├── model/
-│   ├── Aeroporto.java          # representação do aeroporto
-│   ├── Aeronave.java           # representação da aeronave
-│   ├── Companhia.java          # representação da companhia aérea
-│   ├── Grafo.java              # estrutura principal do grafo
-│   ├── RespostaDijkstra.java   # relatório retornado pelo algoritmo
-│   └── Voo.java                # representação de um voo
+│   ├── Airport.java
+│   ├── Flight.java
+│   ├── Graph.java
+│   └── ...
 └── T2_Dados/
-    ├── aerodromos.csv
-    ├── aeronaves.csv
-    ├── cias.csv
-    └── voos_mar2026.csv
+    └── ANAC flight datasets
 ```
 
-## Como executar
+---
 
-### Opção 1: IntelliJ IDEA
+## Running the Project
 
-1. Abra o projeto no IntelliJ.
-2. Configure o SDK Java conforme a versão utilizada no ambiente.
-3. Execute a classe `Main`.
+### Requirements
 
-### Opção 2: linha de comando
+* Java JDK 17 or newer
+* Python 3.x (optional, for map generation)
 
-No diretório raiz do projeto, compile os arquivos:
+### Clone the repository
 
-```powershell
-javac -d out (Get-ChildItem -Recurse -Filter *.java | ForEach-Object { $_.FullName })
+```bash
+git clone https://github.com/your-username/air-network.git
 ```
 
-Depois, execute:
+### Compile
 
-```powershell
+```bash
+javac -d out src/**/*.java
+```
+
+### Execute
+
+```bash
 java -cp out Main
 ```
 
-## Fluxo de uso
+The application requests:
 
-Ao iniciar a aplicação, o usuário informa:
+* Origin airport (ICAO code)
+* Destination airport (ICAO code)
+* Departure time
 
-- código ICAO do aeroporto de origem;
-- código ICAO do aeroporto de destino;
-- data e horário de partida;
-- código de um hub a ser fechado, caso deseje simular uma restrição meteorológica.
+Example:
 
-A saída apresenta o itinerário com:
+```text
+Origin: SBPA
+Destination: SBGR
+Departure: 08:30
+```
 
-- tempo total da jornada;
-- duração de cada trecho de voo;
-- tempo de conexão em solo;
-- companhia e aeronave envolvidas.
+---
 
-## Observação importante
+## Performance
 
-O projeto, em sua versão atual, usa caminhos absolutos para os arquivos CSV no arquivo `Main.java`. Para tornar a execução portátil, a recomendação é substituir esses caminhos por caminhos relativos à raiz do projeto.
+Let (V) denote the number of airports and (E) the number of flights.
 
-## Aprendizados e relevância técnica
+The algorithm executes in
 
-Este projeto demonstra:
+**O((V + E) log V)**
 
-- modelagem de problemas reais com estruturas de grafos;
-- uso de algoritmos clássicos de otimização;
-- trabalho com dados tabulares e transformação em objetos;
-- desenvolvimento de uma solução completa, do carregamento dos dados até a apresentação do resultado.
+using an adjacency-list representation combined with a priority queue.
 
-## Autor
+This complexity makes the implementation suitable for dense flight networks containing thousands of scheduled flights while remaining significantly more scalable than matrix-based shortest-path approaches.
 
-Projeto desenvolvido para fins acadêmicos e de portfólio, com foco em algoritmos, grafos e análise de redes de transporte aéreo.
+---
 
-## Status
+## Academic Context
 
-✅ Projeto funcional em Java com leitura de dados, construção de grafo e cálculo de rota mínima com Dijkstra.
+This project was developed for the **Data Structures and Algorithms** course at **PUCRS**.
+
+Its objective is to demonstrate the application of graph theory and shortest-path algorithms to a realistic transportation optimization problem using authentic flight data from the Brazilian civil aviation network.
+
+---
+
+## Authors
+
+**Leonardo Dornelles**
+
+**Eduardo Auler**
+
+Pontifical Catholic University of Rio Grande do Sul (PUCRS)
